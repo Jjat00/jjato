@@ -18,7 +18,8 @@ try {
 
 type Source = { label: string; href: string };
 type Cmd = { label: string; code: string };
-type Block = { id: string; kicker: string; title: string; intro: string; links?: Source[]; steps?: string[]; cmds?: Cmd[]; note?: string; sources?: Source[] };
+type Shot = { src: string; cap: string; video?: string; wide?: boolean };
+type Block = { id: string; kicker: string; title: string; intro: string; links?: Source[]; shots?: Shot[]; shotsCols?: number; steps?: string[]; cmds?: Cmd[]; note?: string; sources?: Source[] };
 
 const blocks: Block[] = [
   {
@@ -70,6 +71,8 @@ const blocks: Block[] = [
       { label: "Ver la página de HF Studio ↗", href: "https://hf-studio.jjato.com" },
       { label: "★ Estrella en GitHub", href: HFS },
     ],
+    shotsCols: 1,
+    shots: [{ src: "/media/blender-anime/hf-mcp.jpg", cap: "La pestaña MCP de HF Studio te da el comando y un prompt para conectar Claude Code, Codex o Claude Desktop.", wide: true }],
     cmds: [
       {
         label: "Opción fácil: pégale esto a tu agente y que lo instale él",
@@ -94,6 +97,13 @@ const blocks: Block[] = [
     kicker: "01 · Dirigir",
     title: "Arma la escena mínima en Blender",
     intro: "Aquí decides todo lo que un modelo de video decidiría por ti: dónde va la cámara, cuántos saltos hay y cuándo pasa cada cosa. No tiene que verse bonito: el render de Blender es el esqueleto. Lo que importa es el movimiento, el encuadre y el tiempo.",
+    shotsCols: 3,
+    shots: [
+      { src: "/media/blender-anime/director.jpg", video: "/media/blender-anime/director.mp4", cap: "Vista de director: en celeste, el recorrido real de la cámara; en amarillo, lo que ve.", wide: true },
+      { src: "/media/blender-anime/cam-1.jpg", cap: "Cuadro 1 · de frente" },
+      { src: "/media/blender-anime/cam-35.jpg", cap: "Cuadro 35 · de lado, en cámara lenta" },
+      { src: "/media/blender-anime/cam-123.jpg", cap: "Cuadro 123 · se abre por detrás" },
+    ],
     steps: [
       "Pídele al agente la escena con pocos elementos: un lugar, una luz y tu personaje.",
       "El personaje puede salir de una foto: en HF Studio hay modelos que convierten una imagen en 3D (Trellis, Hunyuan3D, Tripo; piden la clave de fal.ai), o el agente lo modela con formas simples.",
@@ -112,6 +122,14 @@ const blocks: Block[] = [
     kicker: "02 · Pintar",
     title: "Repinta el video con Happy Wan en HF Studio",
     intro: "Necesitas un modelo que reciba dos cosas a la vez: tu video de Blender y la foto real del personaje. Happy Wan tiene un modo de edición de video que respeta cada cuadro del original, su duración y su cámara, y solo cambia cómo se ve.",
+    shotsCols: 4,
+    shots: [
+      { src: "/media/blender-anime/hf-1-video.jpg", cap: "1 · En Video › Editar video, sube el MP4 de Blender." },
+      { src: "/media/blender-anime/hf-2-foto.jpg", cap: "2 · En imágenes de referencia, la foto real del personaje." },
+      { src: "/media/blender-anime/hf-3-prompt.jpg", cap: "3 · Pega el prompt con el estilo y la descripción del personaje." },
+      { src: "/media/blender-anime/hf-4-costo.jpg", cap: "4 · Elige 720p: el costo sale antes de generar." },
+      { src: "/media/blender-anime/hf-5-resultado.jpg", cap: "5 · El resultado queda en tu biblioteca con el modelo, el prompt y los ajustes.", wide: true },
+    ],
     steps: [
       "Pídele al agente que use Happy Wan en modo video-edit (alibaba/happy-wan/video-edit) con tu MP4 como video y la foto como imagen de referencia.",
       "Elige 720p: el resultado se ve bien en el celular y cuesta la mitad que 1080p.",
@@ -249,6 +267,20 @@ const jsonLd = {
                       <a href={l.href} target="_blank" rel="noopener" class={j === 0 ? "bg-fg px-5 py-3 text-sm font-medium text-ink transition hover:opacity-85" : "border border-sun/40 px-5 py-3 text-sm font-medium text-sun transition hover:border-sun hover:bg-sun hover:text-ink"}>
                         {l.label}
                       </a>
+                    ))}
+                  </div>
+                )}
+                {b.shots && (
+                  <div class={`mt-7 grid gap-3 ${b.shotsCols === 4 ? "grid-cols-2 lg:grid-cols-4" : b.shotsCols === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"}`}>
+                    {b.shots.map((sh) => (
+                      <figure class={`border border-line bg-panel/40 ${sh.wide ? "col-span-full" : ""}`}>
+                        {sh.video ? (
+                          <video src={sh.video} poster={sh.src} autoplay muted loop playsinline class="block w-full" aria-label={sh.cap}></video>
+                        ) : (
+                          <img src={sh.src} alt={sh.cap} loading="lazy" class="block w-full" />
+                        )}
+                        <figcaption class="border-t border-line px-3 py-2 text-xs leading-relaxed text-muted">{sh.cap}</figcaption>
+                      </figure>
                     ))}
                   </div>
                 )}
