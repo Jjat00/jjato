@@ -18,7 +18,7 @@ try {
 
 type Source = { label: string; href: string };
 type Cmd = { label: string; code: string };
-type Block = { id: string; kicker: string; title: string; intro: string; steps?: string[]; cmds?: Cmd[]; note?: string; sources?: Source[] };
+type Block = { id: string; kicker: string; title: string; intro: string; links?: Source[]; steps?: string[]; cmds?: Cmd[]; note?: string; sources?: Source[] };
 
 const blocks: Block[] = [
   {
@@ -66,8 +66,16 @@ const blocks: Block[] = [
     kicker: "HF Studio",
     title: "Instala HF Studio y conéctalo al agente",
     intro: "HF Studio es mi estudio de IA de código abierto: corre en tu computador, tiene cientos de modelos de imagen, video y audio, y manda cada generación al proveedor más barato que la tenga. Te muestra el costo antes de gastar.",
+    links: [
+      { label: "Ver la página de HF Studio ↗", href: "https://hf-studio.jjato.com" },
+      { label: "★ Estrella en GitHub", href: HFS },
+    ],
     cmds: [
-      { label: "Descargar y arrancar", code: "git clone https://github.com/Jjat00/hf-studio.git\ncd hf-studio\n./dev.sh          # en Windows: .\\dev" },
+      {
+        label: "Opción fácil: pégale esto a tu agente y que lo instale él",
+        code: "Instala HF Studio en este computador siguiendo su guía para agentes: https://github.com/Jjat00/hf-studio/blob/main/AGENTS.md. Revisa que tenga Python 3.12, uv y ffmpeg, y si falta algo, instálalo. Clona el repo, pídeme las claves de los proveedores (al menos la de Higgsfield; no las escribas en ningún archivo del repo) y arráncalo. Después conéctalo a ti con «uv run hf-studio connect claude-code» y comprueba con /mcp que «hf-studio» quedó conectado. Al final dime la dirección de la interfaz.",
+      },
+      { label: "O a mano: descargar y arrancar", code: "git clone https://github.com/Jjat00/hf-studio.git\ncd hf-studio\n./dev.sh          # en Windows: .\\dev" },
       { label: "Conectarlo a Claude Code", code: "uv run hf-studio connect claude-code     # o: codex" },
     ],
     steps: [
@@ -76,6 +84,7 @@ const blocks: Block[] = [
       "La interfaz queda en localhost:3000. Ahí ves cada generación con su costo, su tiempo y el prompt que usaste.",
     ],
     sources: [
+      { label: "Página de HF Studio", href: "https://hf-studio.jjato.com" },
       { label: "HF Studio en GitHub", href: HFS },
       { label: "Guía para agentes (AGENTS.md)", href: `${HFS}/blob/main/AGENTS.md` },
     ],
@@ -234,6 +243,15 @@ const jsonLd = {
               <div class="min-w-0">
                 <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{b.title}</h2>
                 <p class="mt-4 max-w-3xl leading-relaxed text-muted">{b.intro}</p>
+                {b.links && (
+                  <div class="mt-6 flex flex-wrap gap-3">
+                    {b.links.map((l, j) => (
+                      <a href={l.href} target="_blank" rel="noopener" class={j === 0 ? "bg-fg px-5 py-3 text-sm font-medium text-ink transition hover:opacity-85" : "border border-sun/40 px-5 py-3 text-sm font-medium text-sun transition hover:border-sun hover:bg-sun hover:text-ink"}>
+                        {l.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
                 {b.steps && (
                   <ol class="mt-7 max-w-3xl border-l border-t border-line">
                     {b.steps.map((s, j) => (
