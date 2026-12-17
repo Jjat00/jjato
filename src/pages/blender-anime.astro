@@ -1,0 +1,325 @@
+---
+import Logo from "../components/Logo.astro";
+// /blender-anime: la guía que se manda por DM a quien comenta «HF-STUDIO» en el reel
+// «Blender dirige, la IA pinta». Comandos verificados en los README de mcp-for-blender y HF Studio.
+import Base from "../layouts/Base.astro";
+
+const GH = "https://github.com/Jjat00";
+const HFS = `${GH}/hf-studio`;
+const VERIFIED = "16 de diciembre de 2026";
+
+let stars: number | null = null;
+try {
+  const r = await fetch("https://api.github.com/repos/Jjat00/hf-studio", { headers: { Accept: "application/vnd.github+json" } });
+  stars = r.ok ? (await r.json()).stargazers_count : null;
+} catch {
+  stars = null;
+}
+
+type Source = { label: string; href: string };
+type Cmd = { label: string; code: string };
+type Block = { id: string; kicker: string; title: string; intro: string; steps?: string[]; cmds?: Cmd[]; note?: string; sources?: Source[] };
+
+const blocks: Block[] = [
+  {
+    id: "necesitas",
+    kicker: "Lo que necesitas",
+    title: "Blender, un agente con MCP y una clave de video",
+    intro: "Todo corre en tu computador, en Windows, macOS o Linux. El único gasto es la generación del video al final.",
+    steps: [
+      "Blender 4 o 5 (gratis, en blender.org). Yo usé Blender 5.2.",
+      "Un agente que hable MCP: Claude Code, Codex, Cursor o Claude Desktop. La guía usa Claude Code.",
+      "uv, el instalador de Python que usan el MCP de Blender y HF Studio. Instálalo con su instalador oficial, no con «pip install uv».",
+      "Una clave de Higgsfield (console.higgsfield.ai): Happy Wan, el modelo que repinta el video, sale por ahí.",
+    ],
+    cmds: [
+      { label: "uv en macOS y Linux", code: "curl -LsSf https://astral.sh/uv/install.sh | sh" },
+      { label: "uv en Windows", code: "winget install --id=astral-sh.uv -e" },
+    ],
+    sources: [
+      { label: "Blender", href: "https://www.blender.org/download/" },
+      { label: "uv", href: "https://docs.astral.sh/uv/" },
+      { label: "Higgsfield", href: "https://console.higgsfield.ai" },
+    ],
+  },
+  {
+    id: "blender-mcp",
+    kicker: "MCP de Blender",
+    title: "Conecta tu agente a Blender",
+    intro: "El MCP de Blender deja que el agente cree objetos, mueva la cámara, anime y renderice dentro de tu Blender abierto. Un solo comando lo instala y te pregunta a qué agentes conectarlo.",
+    cmds: [
+      { label: "Todo en uno (macOS y Linux)", code: "curl -LsSf https://www.mcp-for-blender.com/install.sh | sh" },
+      { label: "Todo en uno (Windows, PowerShell)", code: "irm https://www.mcp-for-blender.com/install.ps1 | iex" },
+      { label: "O a mano, en Claude Code", code: "claude mcp add blender uvx mcp-for-blender\nuvx mcp-for-blender install-addon" },
+    ],
+    steps: [
+      "Si lo hiciste a mano, en Blender ve a Edit › Preferences › Add-ons y activa «Interface: MCP for Blender».",
+      "Cierra y vuelve a abrir tu agente, y abre Blender: el complemento arranca su servidor solo.",
+      "Para revisarlo, en la vista 3D presiona N y abre la pestaña «MCP for Blender» (si no está corriendo, toca «Start MCP Server»).",
+      "En Claude Code escribe /mcp: «blender» debe salir conectado. Blender tiene que estar abierto mientras trabajas.",
+    ],
+    note: "Conecta un solo agente a la vez, y deja que te pida permiso antes de correr código en Blender hasta que confíes en el flujo.",
+    sources: [{ label: "mcp-for-blender en GitHub", href: "https://github.com/ahujasid/mcp-for-blender" }],
+  },
+  {
+    id: "hf-studio",
+    kicker: "HF Studio",
+    title: "Instala HF Studio y conéctalo al agente",
+    intro: "HF Studio es mi estudio de IA de código abierto: corre en tu computador, tiene cientos de modelos de imagen, video y audio, y manda cada generación al proveedor más barato que la tenga. Te muestra el costo antes de gastar.",
+    cmds: [
+      { label: "Descargar y arrancar", code: "git clone https://github.com/Jjat00/hf-studio.git\ncd hf-studio\n./dev.sh          # en Windows: .\\dev" },
+      { label: "Conectarlo a Claude Code", code: "uv run hf-studio connect claude-code     # o: codex" },
+    ],
+    steps: [
+      "La primera vez te pide las claves: pega la de Higgsfield y presiona Enter en las que no tengas. Las revisa sin gastar.",
+      "Necesita Python 3.12, ffmpeg y, para la interfaz, Node.js 20 con pnpm. Si solo lo vas a usar desde el agente, «./dev.sh api» arranca sin Node.",
+      "La interfaz queda en localhost:3000. Ahí ves cada generación con su costo, su tiempo y el prompt que usaste.",
+    ],
+    sources: [
+      { label: "HF Studio en GitHub", href: HFS },
+      { label: "Guía para agentes (AGENTS.md)", href: `${HFS}/blob/main/AGENTS.md` },
+    ],
+  },
+  {
+    id: "dirigir",
+    kicker: "01 · Dirigir",
+    title: "Arma la escena mínima en Blender",
+    intro: "Aquí decides todo lo que un modelo de video decidiría por ti: dónde va la cámara, cuántos saltos hay y cuándo pasa cada cosa. No tiene que verse bonito: el render de Blender es el esqueleto. Lo que importa es el movimiento, el encuadre y el tiempo.",
+    steps: [
+      "Pídele al agente la escena con pocos elementos: un lugar, una luz y tu personaje.",
+      "El personaje puede salir de una foto: en HF Studio hay modelos que convierten una imagen en 3D (Trellis, Hunyuan3D, Tripo; piden la clave de fal.ai), o el agente lo modela con formas simples.",
+      "Fija la duración desde el principio: unos 8 segundos a 24 cuadros por segundo es un buen tamaño para el video final.",
+      "Dirige la cámara por momentos y revisa capturas de esos cuadros antes de renderizar.",
+      "Renderiza con EEVEE a 1920×1080: sale en minutos.",
+    ],
+    cmds: [
+      { label: "Prompt para el agente: la escena", code: "En Blender, crea una escena mínima: cinco tejados al atardecer con luces de feria. Pon a mi personaje (el modelo que importé) y anímalo con cuatro saltos entre los tejados. 197 cuadros a 24 fps." },
+      { label: "Prompt para el agente: la cámara", code: "Dirige la cámara: de frente en el cuadro 1, de lado y en cámara lenta en el salto largo (cuadro 35) y que se abra por detrás desde el cuadro 123. Muéstrame capturas de esos tres cuadros." },
+      { label: "Prompt para el agente: el render", code: "Renderiza la animación con EEVEE a 1920x1080 y guárdala como MP4." },
+    ],
+  },
+  {
+    id: "pintar",
+    kicker: "02 · Pintar",
+    title: "Repinta el video con Happy Wan en HF Studio",
+    intro: "Necesitas un modelo que reciba dos cosas a la vez: tu video de Blender y la foto real del personaje. Happy Wan tiene un modo de edición de video que respeta cada cuadro del original, su duración y su cámara, y solo cambia cómo se ve.",
+    steps: [
+      "Pídele al agente que use Happy Wan en modo video-edit (alibaba/happy-wan/video-edit) con tu MP4 como video y la foto como imagen de referencia.",
+      "Elige 720p: el resultado se ve bien en el celular y cuesta la mitad que 1080p.",
+      "El agente te muestra la cotización antes de generar. Revísala y dale el OK.",
+      "Espera: a mí me tardó 6 minutos y 29 segundos. El resultado queda en HF Studio con su prompt y su costo.",
+    ],
+    cmds: [
+      {
+        label: "Prompt que usé (cámbialo por tu estilo y tu personaje)",
+        code: "Redraw this entire video as a hand-drawn 2D anime film in a Studio Ghibli-like style: clean ink linework, flat cel shading with soft two-tone shadows, painterly watercolor backgrounds of terracotta tiled rooftops, chimneys and an old European town at sunset with a warm pink and orange sky, glowing string lights. Keep EXACTLY the same camera framing, camera movement, timing, poses, jumps and composition of every frame of the source video; change only the rendering style. The cat is Nebula from the reference photo: a short-haired, slightly chubby black cat, large round amber-gold eyes, a small notch on the left ear tip, a thin teal collar with a small gold ring and a round teal felt pompom hanging from it. No text, no subtitles, no logos, no extra characters.",
+      },
+    ],
+    note: "Costo real: Happy Wan cobra los segundos de entrada más los de salida. A 720p son 0,10 USD por segundo, así que 8,2 s de video costaron 1,64 USD.",
+    sources: [{ label: "HF Studio en GitHub", href: HFS }],
+  },
+  {
+    id: "repetir",
+    kicker: "Repetir",
+    title: "Cambia el estilo o el plano sin apostar",
+    intro: "Como la escena es tuya, cada cambio es una decisión y no un nuevo tiro de dados.",
+    steps: [
+      "¿Otro estilo? No toques la escena: cambia el prompt (caricatura 2D, acuarela, stop motion) y genera otra vez con el mismo video.",
+      "¿Otro plano? Mueve la cámara en Blender, renderiza y repinta. La toma sale igual cada vez.",
+      "¿Un detalle del personaje sale mal? Descríbelo mejor en el prompt (color del collar, ojos, orejas) y pasa una foto más clara.",
+    ],
+  },
+];
+
+const porque = [
+  { k: "Solo con prompt", v: "Dos intentos con Kling 4.5 y el mismo prompt dieron dos videos distintos: la cámara de uno y otro casi no se parecen (correlación de 0,02)." },
+  { k: "Blender + Happy Wan", v: "El anime sigue el recorrido de la cámara de Blender cuadro a cuadro: se desvía 1,6 píxeles por cuadro, contra 6,4 de Kling." },
+  { k: "Lo que pagas", v: "Una generación de 1,64 USD que sale como la planeaste, en vez de varios borradores de 0,39 USD hasta que uno se acerque." },
+];
+
+const title = "Guía: de Blender a anime con HF Studio · Jjato";
+const description =
+  "Paso a paso para dirigir una escena en Blender con el MCP y repintarla como anime con Happy Wan en HF Studio: instalación, prompts, costos y tiempos reales.";
+const year = new Date().getFullYear();
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "De Blender a anime con HF Studio",
+  description,
+  url: "https://jjato.com/blender-anime/",
+  inLanguage: "es",
+  estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "1.64" },
+  author: { "@type": "Person", name: "Jaime Aza", url: "https://jaimeaza.tech" },
+  step: blocks.map((b, i) => ({ "@type": "HowToStep", position: i + 1, name: b.title, text: b.intro, url: `https://jjato.com/blender-anime/#${b.id}` })),
+};
+---
+
+<Base lang="es" title={title} description={description} path="/blender-anime/">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 sm:px-8">
+    <a href="/" class="group flex items-baseline gap-0.5" aria-label="Jjato">
+      <Logo class="h-7 w-auto self-center" />
+    </a>
+    <nav class="flex items-center gap-5 font-mono text-xs uppercase tracking-widest text-muted">
+      <a href="/workflow/" class="hidden hover:text-fg sm:inline">Mi flujo</a>
+      <a href="#estrella" class="hover:text-fg">★ Estrella</a>
+      <a href={HFS} class="hover:text-fg">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 sm:px-8 sm:pt-16 md:grid-cols-[1fr_20rem] md:items-end">
+      <div>
+        <p class="rise font-mono text-xs uppercase tracking-widest text-cyan">Guía · Blender + HF Studio</p>
+        <h1 class="rise mt-5 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-tighter sm:text-6xl md:text-7xl" style="animation-delay: 80ms">
+          Blender dirige, <span class="grad">la IA pinta.</span>
+        </h1>
+        <p class="rise mt-7 max-w-2xl text-base text-muted sm:text-lg" style="animation-delay: 160ms">
+          Primero controlas la cámara, la escena y los tiempos en Blender, con un agente que lo hace por ti. Después un modelo de video repinta ese mismo video como anime, sin cambiar un solo movimiento.
+        </p>
+        <p class="rise mt-4 font-mono text-xs text-dim" style="animation-delay: 200ms">Comandos revisados en los repos oficiales el {VERIFIED}.</p>
+        <div class="rise mt-10 flex flex-wrap gap-3" style="animation-delay: 240ms">
+          <a href="#necesitas" class="bg-fg px-5 py-3 text-sm font-medium text-ink transition hover:opacity-85">Ver el paso a paso ↓</a>
+          <a href={HFS} target="_blank" rel="noopener" class="border border-sun/40 bg-panel/60 px-5 py-3 text-sm font-medium text-sun transition hover:border-sun hover:bg-sun hover:text-ink">
+            ★ Estrella a HF Studio{stars ? ` · ${stars.toLocaleString("es-CO")}` : ""}
+          </a>
+        </div>
+      </div>
+      <figure class="rise border border-line bg-panel/40" style="animation-delay: 300ms">
+        <video src="/media/blender-anime/comparacion.mp4" poster="/media/blender-anime/comparacion.jpg" autoplay muted loop playsinline class="block w-full" aria-label="Arriba el render de Blender, abajo el mismo video repintado como anime"></video>
+        <figcaption class="flex justify-between border-t border-line px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-dim">
+          <span>Arriba: Blender</span><span class="text-cyan">Abajo: Happy Wan</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 pb-14 sm:px-8">
+      <p class="font-mono text-xs uppercase tracking-widest text-cyan">Por qué no solo con un prompt</p>
+      <ul class="mt-6 grid border-l border-t border-line md:grid-cols-3">
+        {
+          porque.map((p) => (
+            <li class="border-b border-r border-line bg-ink p-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-sun">{p.k}</p>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{p.v}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <ol class="mt-10 grid grid-cols-2 border-l border-t border-line font-mono text-xs sm:grid-cols-3 lg:grid-cols-6">
+        {
+          blocks.map((b, i) => (
+            <li class="border-b border-r border-line bg-ink">
+              <a href={`#${b.id}`} class="flex h-full items-baseline gap-3 px-4 py-3 text-muted transition-colors hover:bg-panel hover:text-fg">
+                <span class="text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <span>{b.kicker}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 pb-8 sm:px-8">
+      <ol class="border-t border-line">
+        {
+          blocks.map((b, i) => (
+            <li id={b.id} class="grid scroll-mt-8 gap-6 border-b border-line py-12 md:grid-cols-[10rem_1fr] md:gap-10">
+              <div class="font-mono text-xs uppercase tracking-widest">
+                <span class="block text-4xl font-semibold tracking-tighter text-fg md:text-5xl">{String(i + 1).padStart(2, "0")}</span>
+                <span class="mt-2 block text-cyan">{b.kicker}</span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{b.title}</h2>
+                <p class="mt-4 max-w-3xl leading-relaxed text-muted">{b.intro}</p>
+                {b.steps && (
+                  <ol class="mt-7 max-w-3xl border-l border-t border-line">
+                    {b.steps.map((s, j) => (
+                      <li class="flex gap-4 border-b border-r border-line bg-ink p-4 text-sm leading-relaxed text-fg">
+                        <span class="font-mono text-xs text-cyan">{String(j + 1).padStart(2, "0")}</span>
+                        <span>{s}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {b.cmds && (
+                  <div class="mt-7 grid max-w-3xl gap-4">
+                    {b.cmds.map((c) => (
+                      <div class="border border-line bg-panel/40">
+                        <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
+                          <span class="font-mono text-[11px] uppercase tracking-widest text-dim">{c.label}</span>
+                          <button type="button" data-copy class="font-mono text-[11px] uppercase tracking-widest text-cyan transition hover:text-fg">Copiar</button>
+                        </div>
+                        <pre class="overflow-x-auto whitespace-pre-wrap break-words p-4 font-mono text-sm leading-relaxed text-fg"><code>{c.code}</code></pre>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {b.note && <p class="mt-5 max-w-3xl border-l-2 border-sun/60 pl-4 text-sm text-muted">{b.note}</p>}
+                {b.sources && (
+                  <p class="mt-6 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-dim">
+                    <span>Enlaces:</span>
+                    {b.sources.map((s) => (
+                      <a href={s.href} target="_blank" rel="noopener" class="hover:text-cyan">
+                        {s.label} ↗
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 py-20 sm:px-8">
+      <p class="font-mono text-xs uppercase tracking-widest text-cyan">La idea central</p>
+      <p class="mt-5 max-w-4xl text-3xl font-semibold leading-tight tracking-tighter sm:text-5xl">
+        Así trabaja un estudio de animación: primero el layout, con cámaras y tiempos, y al final el acabado. Blender te da el control, la IA te da el acabado <span class="grad">y la toma se puede repetir.</span>
+      </p>
+    </section>
+
+    <section id="estrella" class="mx-auto max-w-6xl scroll-mt-8 px-4 pb-24 sm:px-8">
+      <div class="flex flex-col items-start justify-between gap-6 border border-line bg-panel/40 p-6 sm:flex-row sm:items-center sm:p-10">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-sun">★ Open source</p>
+          <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Si te sirvió, dale una estrella a HF Studio</h2>
+          <p class="mt-3 max-w-2xl text-muted">Es gratis y de código abierto. Una estrella en GitHub ayuda a que más gente lo encuentre.</p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a href={HFS} target="_blank" rel="noopener" class="bg-sun px-5 py-3 text-sm font-medium text-ink transition hover:opacity-85">
+            ★ Dale una estrella{stars ? ` · ${stars.toLocaleString("es-CO")}` : ""}
+          </a>
+          <a href="https://hf-studio.jjato.com" target="_blank" rel="noopener" class="border border-line px-5 py-3 text-sm font-medium text-fg transition hover:border-cyan hover:text-cyan">Ver HF Studio ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-8 font-mono text-xs text-dim sm:px-8">
+    <span>Un taller de <a href="https://jaimeaza.tech" class="text-muted hover:text-fg" rel="author">Jaime Aza ↗</a></span>
+    <span class="flex items-center gap-5">
+      <a href="/privacidad/" class="hover:text-fg">Privacidad</a>
+      <a href="/terminos/" class="hover:text-fg">Términos</a>
+      <span>© {year} Jjato</span>
+    </span>
+  </footer>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const code = b.parentElement?.nextElementSibling?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(code);
+          b.textContent = "Copiado ✓";
+        } catch {
+          b.textContent = "Selecciónalo";
+        }
+        setTimeout(() => (b.textContent = "Copiar"), 1600);
+      });
+    });
+  </script>
+</Base>
