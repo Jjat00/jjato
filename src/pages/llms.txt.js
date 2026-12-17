@@ -32,6 +32,7 @@ export const GET = () => {
     `- [Home (Spanish)](${SITE}/) · [Home (English)](${SITE}/en/): who Jjato is, services, work in production, products, how we work and FAQ.`,
     `- [Servicios](${SITE}/servicios/): each service in detail, with what it includes and who it is for (Spanish).`,
     `- [Mi flujo de trabajo con agentes](${SITE}/workflow/): the tools Jaime uses every day as a developer, step by step (Spanish).`,
+    `- [De Blender a anime con HF Studio](${SITE}/blender-anime/): step-by-step guide to direct a scene in Blender with the Blender MCP and restyle it as anime with Happy Wan in HF Studio (Spanish).`,
     `- [Guía: conecta tu IA a tu trabajo](${SITE}/guia-ia/): how to connect an AI assistant to your own tools (Spanish).`,
     `- [Privacy](${SITE}/en/privacy/) · [Terms](${SITE}/en/terms/): cover jjato.com and every *.jjato.com app.`,
     "",
